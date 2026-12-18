@@ -48,8 +48,11 @@
 &i2c0 {
   status = "okay";
   clock-frequency = <I2C_BITRATE_FAST>;
+  sda-gpios = <&gpio0 27 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
+  scl-gpios = <&gpio0 22 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
   pinctrl-0 = <&i2c0Default>;
   pinctrl-names = "default";
+  clock-frequency = <I2C_BITRATE_STANDARD>;
 
   si5351: si5351@60 {
     compatible = "i2c-device";
@@ -78,7 +81,7 @@
       compatible = "sitronix,st7789v";
       reg = <0>;
       pixel-format = <PANEL_PIXEL_FORMAT_RGB_565>;
-      mipi-max-frequency = <40000000>;
+      mipi-max-frequency = <24000000>;
       mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
       width = <320>;
       height = <240>;
