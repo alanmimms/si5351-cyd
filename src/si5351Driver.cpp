@@ -33,8 +33,9 @@ constexpr uint8_t kRegMs1Base = 0x32U;
 constexpr uint8_t kRegClk0SrcPllB = 0x20U;
 constexpr uint8_t kRegClk0MsInt = 0x40U;
 constexpr uint8_t kClkPowerDownMask = 0x80U;
-constexpr uint8_t kClkDriveShift = 2U;
-constexpr uint8_t kClkDriveMask = 0x03U;
+constexpr uint8_t kClkSrcMultiSynth = 0x0Cu;
+constexpr uint8_t kClkDriveShift = 0u;
+constexpr uint8_t kClkDriveMask = 0x03u;
 constexpr uint8_t kClk1OeBit = 0x02U;
 constexpr uint8_t kPllResetMask = 0xA0U;
 
@@ -319,7 +320,7 @@ int Si5351Driver::setClockFrequency(ClockId clk, PllId pll, uint32_t freqHz,
     return err;
   }
 
-  uint8_t ctrl = encodeDriveBits(drive);
+  uint8_t ctrl = static_cast<uint8_t>(kClkSrcMultiSynth | encodeDriveBits(drive));
   if (pll == PllId::pllB) {
     ctrl = static_cast<uint8_t>(ctrl | kRegClk0SrcPllB);
   }
