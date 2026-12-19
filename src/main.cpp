@@ -195,15 +195,40 @@ namespace {
                                                           si5351::ClockId::clk1, si5351::PllId::pllB, ctx->freqHz,
                                                           si5351::DriveStrength::ma8);
             ctx->synth->setClockEnabled(si5351::ClockId::clk1, true);
+
             if (ctx->statusLabel != nullptr) {
+
                 if (err == 0) {
-                    lv_label_set_text(ctx->statusLabel, "CLK1 ON | Si5351: OK");
+                    char buf[100] = {0};
+                    bool haveDigits = false;
+                    // 0123456789a
+                    // 100,000,000
+                    uint32_t divisor = 100*1000*1000;
+
+                    for (int k=0; divisor;) {
+                        unsigned digit = ctx->freqHz / divisor % 10;
+
+
+                        if (digit || k == 10) {
+                            haveDigits = true;
+                            buf[k++] = '0' + digit;
+                        } else {
+                            buf[k++] = haveDigits ? '0' : ' ';
+                        }
+
+                        if (k % 4 == 3 && k < 11) buf[k++] = haveDigits ? ',' : ' ';
+
+                        divisor /= 10;
+                        buf[k] = 0;
+                    }
+
+                    lv_label_set_text(ctx->statusLabel, buf);
                 } else {
-                    lv_label_set_text_fmt(ctx->statusLabel, "CLK1 ERR (%d)", err);
+                    lv_label_set_text_fmt(ctx->statusLabel, "CLK1 ERR %d", err);
                 }
             }
         } else if (ctx->statusLabel != nullptr) {
-            lv_label_set_text(ctx->statusLabel, "CLK1 OFF | Si5351: ERR");
+            lv_label_set_text(ctx->statusLabel, "CLK1 ERR unk");
         }
     }
 
@@ -357,6 +382,8 @@ namespace {
         ctx->statusLabel = lv_label_create(screen);
         lv_obj_set_size(ctx->statusLabel, 312, kStatusBarHeightPx);
         lv_obj_align(ctx->statusLabel, LV_ALIGN_BOTTOM_MID, 0, 0);
+        lv_obj_set_style_text_font(ctx->statusLabel, &lv_font_unscii_16, LV_PART_MAIN);
+        lv_obj_set_style_text_letter_space(ctx->statusLabel, 0, LV_PART_MAIN);
 
         applyFreqToHardwareAndUi(ctx, ctx->freqHz);
     }
@@ -488,14 +515,6 @@ void readRemappedTouch(lv_indev_t *indev, lv_indev_data_t *data) {
   data->point.y = yPx;
   data->state = lastTouchPressed ? LV_INDEV_STATE_PRESSED : LV_INDEV_STATE_RELEASED;
 }
-
-lv_indev_t *registerTouchIndev() {
-  lv_indev_t *indev = lv_indev_create();
-  lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
-  lv_indev_set_read_cb(indev, readRemappedTouch);
-  return indev;
-}
-
 }  // namespace
 
 INPUT_CALLBACK_DEFINE(DEVICE_DT_GET(DT_CHOSEN(zephyr_touch)),
