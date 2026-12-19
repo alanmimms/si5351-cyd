@@ -5,102 +5,133 @@
 #include <zephyr/dt-bindings/display/panel.h>
 
 / {
-  chosen {
-    zephyr,console = &uart0;
-    zephyr,shell-uart = &uart0;
-    zephyr,display = &cydDisplay;
-  };
+        chosen {
+                zephyr,console = &uart0;
+                zephyr,shell-uart = &uart0;
+                zephyr,display = &cydDisplay;
+                zephyr,touch = &cydTouch;
+        };
 
-  leds {
-    compatible = "gpio-leds";
-    backlightLed: backlight {
-      gpios = <&gpio0 21 GPIO_ACTIVE_HIGH>;
-      label = "LCD Backlight";
-    };
-  };
+        leds {
+                compatible = "gpio-leds";
+                backlightLed: backlight {
+                        gpios = <&gpio0 21 GPIO_ACTIVE_HIGH>;
+                        label = "LCD Backlight";
+                };
+        };
 };
 
 &pinctrl {
-  i2c0Default: i2c0_default {
-    group1 {
-      pinmux = <I2C0_SDA_GPIO27>,
-               <I2C0_SCL_GPIO22>;
-      bias-pull-up;
-      drive-open-drain;
-      output-high;
-    };
-  };
+        i2c0Default: i2c0_default {
+                group1 {
+                        pinmux = <I2C0_SDA_GPIO27>,
+                        <I2C0_SCL_GPIO22>;
+                        bias-pull-up;
+                        drive-open-drain;
+                        output-high;
+                };
+        };
 
-  spi2Default: spi2_default {
-    group1 {
-      pinmux = <SPIM2_SCLK_GPIO14>,
-               <SPIM2_MOSI_GPIO13>,
-               <SPIM2_MISO_GPIO12>;
-    };
-  };
+        spi2Default: spi2_default {
+                group1 {
+                        pinmux = <SPIM2_SCLK_GPIO14>,
+                        <SPIM2_MOSI_GPIO13>,
+                        <SPIM2_MISO_GPIO12>;
+                };
+        };
+
+        spi3Default: spi3_default {
+                group1 {
+                        pinmux = <SPIM3_SCLK_GPIO25>,
+                        <SPIM3_MOSI_GPIO32>,
+                        <SPIM3_MISO_GPIO39>;
+                };
+        };
 };
 
 &uart0 {
-  status = "okay";
-  current-speed = <115200>;
+        status = "okay";
+        current-speed = <115200>;
 };
 
 &i2c0 {
-  status = "okay";
-  clock-frequency = <I2C_BITRATE_FAST>;
-  sda-gpios = <&gpio0 27 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
-  scl-gpios = <&gpio0 22 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
-  pinctrl-0 = <&i2c0Default>;
-  pinctrl-names = "default";
-  clock-frequency = <I2C_BITRATE_STANDARD>;
+        status = "okay";
+        clock-frequency = <I2C_BITRATE_FAST>;
+        sda-gpios = <&gpio0 27 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
+        scl-gpios = <&gpio0 22 (GPIO_OPEN_DRAIN | GPIO_PULL_UP)>;
+        pinctrl-0 = <&i2c0Default>;
+        pinctrl-names = "default";
+        clock-frequency = <I2C_BITRATE_STANDARD>;
 
-  si5351: si5351@60 {
-    compatible = "i2c-device";
-    reg = <0x60>;
-  };
+        si5351: si5351@60 {
+                compatible = "i2c-device";
+                reg = <0x60>;
+        };
 };
 
 &spi2 {
-  status = "okay";
-  pinctrl-0 = <&spi2Default>;
-  pinctrl-names = "default";
-  cs-gpios = <&gpio0 15 GPIO_ACTIVE_LOW>;
-  #address-cells = <1>;
-  #size-cells = <0>;
+        status = "okay";
+        pinctrl-0 = <&spi2Default>;
+        pinctrl-names = "default";
+        cs-gpios = <&gpio0 15 GPIO_ACTIVE_LOW>;
+        #address-cells = <1>;
+        #size-cells = <0>;
 
-  mipiDbiLcd: mipi-dbi-spi@0 {
-    compatible = "zephyr,mipi-dbi-spi";
-    reg = <0>;
-    spi-dev = <&spi2>;
-    dc-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
-    write-only;
-    #address-cells = <1>;
-    #size-cells = <0>;
+        mipiDbiLcd: mipi-dbi-spi@0 {
+                compatible = "zephyr,mipi-dbi-spi";
+                reg = <0>;
+                spi-dev = <&spi2>;
+                dc-gpios = <&gpio0 2 GPIO_ACTIVE_HIGH>;
+                write-only;
+                #address-cells = <1>;
+                #size-cells = <0>;
 
-    cydDisplay: st7789v@0 {
-      compatible = "sitronix,st7789v";
-      reg = <0>;
-      pixel-format = <PANEL_PIXEL_FORMAT_RGB_565>;
-      mipi-max-frequency = <24000000>;
-      mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
-      width = <320>;
-      height = <240>;
-      x-offset = <0>;
-      y-offset = <0>;
-      vcom = <0x19>;
-      gctrl = <0x35>;
-      vrhs = <0x12>;
-      vdvs = <0x20>;
-      mdac = <0x68>;
-      gamma = <0x01>;
-      lcm = <0x2c>;
-      porch-param = [0c 0c 00 33 33];
-      cmd2en-param = [5a 69 02 01];
-      pwctrl1-param = [a4 a1];
-      pvgam-param = [D0 04 0D 11 13 2B 3F 54 4C 18 0D 0B 1F 23];
-      nvgam-param = [D0 04 0C 11 13 2C 3F 44 51 2F 1F 1F 20 23];
-      ram-param = [00 F0];
-      rgb-param = [CD 08 14];
-    };
-  };
+                cydDisplay: st7789v@0 {
+                        compatible = "sitronix,st7789v";
+                        reg = <0>;
+                        pixel-format = <PANEL_PIXEL_FORMAT_RGB_565>;
+                        mipi-max-frequency = <24000000>;
+                        mipi-mode = "MIPI_DBI_MODE_SPI_4WIRE";
+                        width = <320>;
+                        height = <240>;
+                        x-offset = <0>;
+                        y-offset = <0>;
+                        vcom = <0x19>;
+                        gctrl = <0x35>;
+                        vrhs = <0x12>;
+                        vdvs = <0x20>;
+                        mdac = <0x68>;
+                        gamma = <0x01>;
+                        lcm = <0x2c>;
+                        porch-param = [0c 0c 00 33 33];
+                        cmd2en-param = [5a 69 02 01];
+                        pwctrl1-param = [a4 a1];
+                        pvgam-param = [D0 04 0D 11 13 2B 3F 54 4C 18 0D 0B 1F 23];
+                        nvgam-param = [D0 04 0C 11 13 2C 3F 44 51 2F 1F 1F 20 23];
+                        ram-param = [00 F0];
+                        rgb-param = [CD 08 14];
+                };
+        };
+};
+
+&spi3 {
+        status = "okay";
+        pinctrl-0 = <&spi3Default>;
+        pinctrl-names = "default";
+        cs-gpios = <&gpio1 1 GPIO_ACTIVE_LOW>; /* GPIO 33 = gpio1 pin 1 on ESP32 */
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        cydTouch: xpt2046@0 {
+                compatible = "xptek,xpt2046";
+                reg = <0>;
+                spi-max-frequency = <2000000>;
+                int-gpios = <&gpio1 4 (GPIO_ACTIVE_LOW)>; /* GPIO 36 = gpio1 pin 4 */
+                touchscreen-size-x = <320>;
+                touchscreen-size-y = <240>;
+                min-x = <200>;
+                max-x = <3900>;
+                min-y = <200>;
+                max-y = <3900>;
+        };
 };
