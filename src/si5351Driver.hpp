@@ -1,9 +1,8 @@
 #pragma once
 
-extern "C" {
 #include <zephyr/drivers/i2c.h>
-}
 
+#include <cstddef>
 #include <cstdint>
 
 namespace si5351 {
@@ -41,15 +40,51 @@ struct DividerParams {
   bool integerMode;
 };
 
+struct RegisterEntry {
+  uint8_t address;
+  uint8_t value;
+};
+
+struct ClockStatus {
+  bool enabled;
+  bool usesPllB;
+  DriveStrength drive;
+  uint64_t frequencyHz;
+  uint8_t controlRaw;
+};
+
+struct ChipStatus {
+  uint8_t revisionCode;
+  uint8_t statusRaw;
+  uint8_t outputEnableRaw;
+  uint8_t xtalLoadRaw;
+  uint32_t xtalHz;
+  bool sysInitBusy;
+  bool xtalLoss;
+  bool pllALocked;
+  bool pllBLocked;
+  ClockStatus clk1;
+};
+
 class Si5351Driver {
  public:
+  static constexpr size_t kMaxRegisterDump = 192U;
+
   explicit Si5351Driver(const i2c_dt_spec &busSpec, const DriverConfig &config);
 
   int init();
   int setPllFrequency(PllId pll, uint32_t vcoHz);
   int setClockFrequency(ClockId clk, PllId pll, uint32_t freqHz, DriveStrength drive);
   int setClockEnabled(ClockId clk, bool enabled);
+  int setClockDrive(ClockId clk, DriveStrength drive);
+  int setXtalFrequency(uint32_t xtalHz);
+  uint32_t getXtalFrequency() const;
   int softResetPlls();
+
+  int readRegister(uint8_t reg, uint8_t &value) const;
+  int writeRegisterDirect(uint8_t reg, uint8_t value);
+  int dumpRegisters(RegisterEntry *entries, size_t capacity, size_t &count) const;
+  int queryStatus(ChipStatus &status) const;
 
  private:
   const i2c_dt_spec &busSpec;
@@ -59,6 +94,7 @@ class Si5351Driver {
   uint32_t calibratedXtalHz() const;
   int writeRegister(uint8_t reg, uint8_t value);
   int writeBurst(uint8_t startReg, const uint8_t *data, size_t len);
+  int readBurst(uint8_t startReg, uint8_t *data, size_t len) const;
   int writeMultiSynthRegisters(uint8_t baseReg, const DividerParams &params);
 };
 

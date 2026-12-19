@@ -8,6 +8,8 @@ project(cyd_si5351_dds)
 target_sources(app PRIVATE
   src/main.cpp
   src/si5351Driver.cpp
+  src/shellcmds.cpp
+  src/ui.cpp
 )
 
 zephyr_compile_options_ifdef(CONFIG_CPP
